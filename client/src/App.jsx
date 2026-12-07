@@ -1,3 +1,4 @@
+import ConnectionStatus from "./components/ConnectionStatus";
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -200,6 +201,8 @@ const toggleTheme = () => {
           </div>
         )}
       </header>
+
+      <ConnectionStatus />
 
       <main>
         {/* Hero */}

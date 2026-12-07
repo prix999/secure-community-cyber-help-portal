@@ -9,3 +9,13 @@ export async function checkBackend() {
 
   return response.json();
 }
+
+export async function checkDatabase() {
+  const response = await fetch(`${API_BASE_URL}/api/db-health`);
+
+  if (!response.ok) {
+    throw new Error("Database connection failed");
+  }
+
+  return response.json();
+}

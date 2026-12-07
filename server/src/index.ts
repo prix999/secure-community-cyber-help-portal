@@ -3,12 +3,13 @@ import express from "express";
 import cors from "cors";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
-import dotenv from "dotenv";
-
-dotenv.config();
+import "dotenv/config";
+import prisma from "./prisma";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+
+app.set("trust proxy", 1);
 
 app.use(helmet());
 
@@ -31,6 +32,23 @@ app.get("/api/health", (_req, res) => {
     status: "success",
     message: "Secure Community Cyber Help Portal API is running"
   });
+});
+app.get("/api/db-health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+
+    res.json({
+      status: "success",
+      message: "PostgreSQL database connected successfully",
+    });
+  } catch (error) {
+    console.error("Database connection error:", error);
+
+    res.status(503).json({
+      status: "error",
+      message: "Database connection failed",
+    });
+  }
 });
 
 app.listen(PORT, () => {

@@ -1,0 +1,72 @@
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum IncidentStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  REFERRED
+  CLOSED
+}
+
+enum ReferralStatus {
+  PENDING
+  REFERRED
+  COMPLETED
+}
+
+model User {
+  id           String           @id @default(cuid())
+  name         String
+  email        String           @unique
+  passwordHash String
+  role         UserRole         @default(USER)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  incidents    IncidentReport[]
+  referrals    ReferralRequest[]
+}
+
+model IncidentReport {
+  id           String         @id @default(cuid())
+  title        String
+  category     String
+  description  String         @db.Text
+  incidentDate DateTime?
+  status       IncidentStatus @default(SUBMITTED)
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  userId       String
+  user         User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  referrals    ReferralRequest[]
+}
+
+model ReferralRequest {
+  id         String         @id @default(cuid())
+  message    String?        @db.Text
+  status     ReferralStatus @default(PENDING)
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  userId     String
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  incidentId String?
+  incident   IncidentReport? @relation(fields: [incidentId], references: [id], onDelete: SetNull)
+}
+
