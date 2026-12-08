@@ -5,6 +5,9 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import "dotenv/config";
 import prisma from "./prisma";
+import authRoutes from "./routes/authRoutes";
+import incidentRoutes from "./routes/incidentRoutes";
+import referralRoutes from "./routes/referralRoutes";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -26,6 +29,10 @@ app.use(rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
 }));
+
+app.use("/api/auth", authRoutes);
+app.use("/api/incidents", incidentRoutes);
+app.use("/api/referrals", referralRoutes);
 
 app.get("/api/health", (_req, res) => {
   res.json({

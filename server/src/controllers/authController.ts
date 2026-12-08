@@ -22,6 +22,12 @@ export async function register(req: Request, res: Response) {
       return res.status(400).json({ message: "Invalid input" });
     }
 
+    if (!name.trim() || name.trim().length > 100) {
+      return res.status(400).json({
+        message: "Name must be between 1 and 100 characters",
+      });
+    }
+
     if (password.length < 8 || password.length > 72) {
       return res.status(400).json({
         message: "Password must be between 8 and 72 characters",
