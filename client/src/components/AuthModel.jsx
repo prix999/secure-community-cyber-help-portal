@@ -1,10 +1,12 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { X, ShieldCheck, LockKeyhole } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "";
 
 export default function AuthModal({ mode, onClose, onAuthenticated }) {
+  const { t } = useTranslation();
   const [currentMode, setCurrentMode] = useState(mode);
   const [form, setForm] = useState({
     name: "",
@@ -14,6 +16,15 @@ export default function AuthModal({ mode, onClose, onAuthenticated }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -34,14 +45,14 @@ export default function AuthModal({ mode, onClose, onAuthenticated }) {
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.message || "Something went wrong");
+        throw new Error(data.message || "Unable to complete your request. Please try again.");
       }
 
       if (currentMode === "register") {
-        setSuccess("Account created successfully! Please log in.");
+        setSuccess(t("auth.registrationSuccess"));
         setCurrentMode("login");
         setForm((previous) => ({
           ...previous,
@@ -63,9 +74,18 @@ export default function AuthModal({ mode, onClose, onAuthenticated }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#071727]/70 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-9">
+    <div
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-[#071727]/70 p-4 backdrop-blur-sm"
+      onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-dialog-title"
+        className="relative w-full max-w-md rounded-3xl bg-white p-7 shadow-2xl sm:p-9"
+      >
         <button
+          type="button"
           onClick={onClose}
           className="absolute right-5 top-5 rounded-lg p-2 text-slate-500 hover:bg-slate-100"
           aria-label="Close"
@@ -77,21 +97,22 @@ export default function AuthModal({ mode, onClose, onAuthenticated }) {
           <ShieldCheck size={30} />
         </div>
 
-        <h2 className="text-3xl font-black text-[#102B46]">
-          {currentMode === "register" ? "Create account" : "Welcome back"}
+        <h2 id="auth-dialog-title" className="text-3xl font-black text-[#102B46]">
+          {currentMode === "register" ? t("auth.registerTitle") : t("auth.loginTitle")}
         </h2>
 
         <p className="mt-2 text-sm text-slate-500">
           {currentMode === "register"
-            ? "Join our secure cyber support community."
-            : "Sign in to access your secure account."}
+            ? t("auth.registerDescription")
+            : t("auth.loginDescription")}
         </p>
 
         <form onSubmit={handleSubmit} className="mt-7 space-y-4">
           {currentMode === "register" && (
             <input
               type="text"
-              placeholder="Full name"
+              placeholder={t("auth.fullName")}
+              aria-label={t("auth.fullName")}
               required
               maxLength={100}
               autoComplete="name"
@@ -105,7 +126,8 @@ export default function AuthModal({ mode, onClose, onAuthenticated }) {
 
           <input
             type="email"
-            placeholder="Email address"
+            placeholder={t("auth.email")}
+            aria-label={t("auth.email")}
             required
             autoComplete="email"
             value={form.email}
@@ -117,7 +139,8 @@ export default function AuthModal({ mode, onClose, onAuthenticated }) {
 
           <input
             type="password"
-            placeholder="Password"
+            placeholder={t("auth.password")}
+            aria-label={t("auth.password")}
             required
             minLength={8}
             maxLength={72}
@@ -152,18 +175,19 @@ export default function AuthModal({ mode, onClose, onAuthenticated }) {
           >
             <LockKeyhole size={18} />
             {loading
-              ? "Please wait..."
+              ? t("auth.pleaseWait")
               : currentMode === "register"
-                ? "Create account"
-                : "Sign in"}
+                ? t("auth.createAccount")
+                : t("auth.signIn")}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
           {currentMode === "register"
-            ? "Already have an account? "
-            : "New to our portal? "}
+            ? `${t("auth.alreadyHaveAccount")} `
+            : `${t("auth.newToPortal")} `}
           <button
+          type="button"
             onClick={() => {
               setCurrentMode(
                 currentMode === "register" ? "login" : "register"
@@ -173,12 +197,12 @@ export default function AuthModal({ mode, onClose, onAuthenticated }) {
             }}
             className="font-bold text-teal-700 hover:underline"
           >
-            {currentMode === "register" ? "Sign in" : "Register"}
+            {currentMode === "register" ? t("auth.signIn") : t("auth.register")}
           </button>
         </p>
 
         <p className="mt-5 text-center text-xs text-slate-400">
-          Your information is handled securely.
+          {t("auth.secureNote")}
         </p>
       </div>
     </div>
